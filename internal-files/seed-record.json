@@ -1,0 +1,129 @@
+{
+  "repoName": "place-societyhub",
+  "lane": "place",
+  "productName": "SocietyHub",
+  "displayTitle": "SocietyHub - Apartment Society App",
+  "sourceFolder": "nestlancer-documentation/projects/43-societyhub",
+  "stage": "planning",
+  "seedStatus": "not_seeded",
+  "notes": [
+    "Copied from the planning pack. No quote has been issued, no payment has been received, and no delivery has been accepted.",
+    "Request budget on the studio API is paise. Quote line items are rupees. Payment amounts are paise.",
+    "Assign a real Nestlancer client account before writing seed JSON. Do not mark this project completed in seed until handover evidence exists."
+  ],
+  "request": {
+    "title": "SocietyHub - Apartment Society App",
+    "description": "Societies use 5 different WhatsApp groups. The original business claims are supplied assumptions, not independently validated market statistics.",
+    "buildConcept": "Maintenance bills, visitor entry, complaints, bill UPI.",
+    "intendedBuyer": "Gated Society (200 flats)",
+    "clientAccount": null,
+    "category": "webDevelopment",
+    "currency": "INR",
+    "budget": {
+      "proposedRupees": 28000,
+      "proposedPaise": 2800000,
+      "minPaise": 2800000,
+      "maxPaise": 2800000,
+      "flexible": false
+    },
+    "requirements": [
+      "F1: Manage one society with up to 200 units.",
+      "F2: Generate maintenance dues from fixed approved rates.",
+      "F3: Record UPI/manual receipts and reconciliation.",
+      "F4: Track complaints and manual visitor entries."
+    ],
+    "timeline": null
+  },
+  "quote": {
+    "status": "not_issued",
+    "currency": "INR",
+    "taxPercentage": null,
+    "taxNote": "Tax treatment is unconfirmed. Hosting, domains, messaging, API fees and payment transaction fees are excluded and paid by the client.",
+    "totalRupees": 28000,
+    "totalPaise": 2800000,
+    "pilotLabel": "bounded pilot MVP",
+    "lineItems": [
+      {
+        "description": "Brief, prototype and provider feasibility",
+        "quantity": 1,
+        "unitPriceRupees": 5600,
+        "unitPricePaise": 560000
+      },
+      {
+        "description": "Implement the approved pilot workflow",
+        "quantity": 1,
+        "unitPriceRupees": 15400,
+        "unitPricePaise": 1540000
+      },
+      {
+        "description": "Acceptance tests and defect corrections",
+        "quantity": 1,
+        "unitPriceRupees": 4200,
+        "unitPricePaise": 420000
+      },
+      {
+        "description": "Deployment instructions and handover",
+        "quantity": 1,
+        "unitPriceRupees": 2800,
+        "unitPricePaise": 280000
+      }
+    ],
+    "schedule": {
+      "label": "50/50",
+      "advance": {
+        "when": "accepted quote/agreement",
+        "rupees": 14000,
+        "paise": 1400000
+      },
+      "final": {
+        "when": "agreed final review gate",
+        "rupees": 14000,
+        "paise": 1400000
+      }
+    },
+    "revisionsIncluded": null,
+    "requiresContract": null,
+    "validUntil": null,
+    "excludedScope": "Gate hardware, visitor face recognition, accounting suite, multi-society SaaS. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification."
+  },
+  "delivery": {
+    "status": "not_started",
+    "truthfulDescription": "proposed SocietyHub pilot for Gated Society (200 flats)",
+    "gates": [
+      {
+        "id": "M1",
+        "name": "M1 — scope feasibility",
+        "evidence": "F1 inputs, sample data, access/permissions and provider sandbox success",
+        "clientApproval": "Owner approves bounded scope and baseline fixtures",
+        "status": "pending"
+      },
+      {
+        "id": "M2",
+        "name": "M2 — reviewable pilot",
+        "evidence": "Demonstrate F1–F4 and failure handling on staging",
+        "clientApproval": "Owner reviews artifacts and requests in-scope corrections",
+        "status": "pending"
+      },
+      {
+        "id": "M3",
+        "name": "M3 — handover",
+        "evidence": "Acceptance tests, repository/export, deployment instructions and restore evidence",
+        "clientApproval": "Named signatory records final acceptance",
+        "status": "pending"
+      }
+    ],
+    "goNoGo": [
+      "Visitor data retention and resident access controls required.",
+      "Do not expose resident directories publicly.",
+      "Payment verification is manual unless separately integrated."
+    ],
+    "repositoryUrl": null,
+    "deploymentUrl": null,
+    "acceptance": {
+      "signatory": null,
+      "date": null
+    },
+    "paymentsReceived": [],
+    "finalDelivery": null
+  }
+}
