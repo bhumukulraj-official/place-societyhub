@@ -1,6 +1,6 @@
 # Product requirements — SocietyHub
 
-Status: approved for build. Budget envelope: ₹28,000.
+Status: approved for build. Budget envelope: ₹34,000.
 
 ## Business problem
 Societies use 5 different WhatsApp groups. The original business claims are supplied assumptions, not independently validated market statistics.

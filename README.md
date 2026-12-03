@@ -1,6 +1,6 @@
 # SocietyHub - Apartment Society App
 
-- Provisional development budget: **₹28,000** (bounded pilot MVP); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹34,000** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: Gated Society (200 flats). This describes a target persona, not a verified customer.
 - Original concept: Maintenance bills, visitor entry, complaints, bill UPI.
 - This pack narrows the original promise to an affordable pilot. Original stack suggestions are not mandatory architecture decisions.
