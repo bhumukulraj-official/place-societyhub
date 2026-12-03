@@ -1,6 +1,6 @@
 # Scope and commercial plan — SocietyHub
 
-**Approved scope and budget.** Price: **₹34,000**. Scope changes need a written change request.
+**Proposed bounded pilot, pending client acceptance.** Price: **₹34,000**. Scope changes need a written change request. The original request remains in `internal-files/request.md`; this file records the recommended pilot boundary after the delivery review.
 
 ## Included pilot
 1. **F1:** Manage one society with up to 200 units.

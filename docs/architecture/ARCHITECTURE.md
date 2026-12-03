@@ -1,41 +1,52 @@
 # Architecture — SocietyHub
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹34,000 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Decision records are in `adr/`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹34,000 envelope realistic. The list originally suggests: `Next.js, Node.js, Razorpay, Push Notifications`. Select maintained supported versions during implementation; do not freeze Next.js 14 or particular AI model names merely because the idea list mentions them.
 
-Modules: identity/configuration → unit, bill, complaint → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack modular application.** Modules: society/unit/resident/role → approved rate card/due generation → UPI/manual receipt/reconciliation ledger → complaint assignment/resolution → manual visitor entry/exit → audit/retention. Every mutation passes server-side validation and society/unit/role authorization. No gate hardware, face recognition, accounting suite, payment verification or multi-society module exists.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: approved rate card → unit/period due → manual receipt/reference/allocation → reconciliation. Resident complaint → admin assignment/resolution. Gate visitor entry → exit. All workflows are synchronous with version guards and append-only history where required. No external provider call occurs.
 
-## Conceptual data model
-- `Unit(number,ownerId)`
-- `Bill(unitId,period,amountPaise,status)`
-- `Complaint(unitId,status)`
-- `Visit(unitId,enteredAt,exitAt)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Society(id,name,status)` and `Unit(id,societyId,unitNumber,block,category,status)` — Admin read/write; Resident read own; Gate read approved unit label only. Unique society + unit number; maximum 200 active units.
+- `Resident(id,societyId,unitId,name,contactRef,role,status)` — Admin read/write; Resident read/update own permitted fields; Gate read only approved active visitor fields.
+- `RateCard(id,societyId,version,rates,status,approvedBy,effectivePeriod)` — Admin read/write/approve; Worker read.
+- `Due(id,unitId,period,rateVersion,amountMinor,currency,status,dueDate)` — Admin read/generate/issue; Resident read own; Worker calculate. Unique unit + period + rate version.
+- `Receipt(id,societyId,unitId,dueId,amountMinor,currency,paymentReference,receivedAt,status,createdBy)` — Admin read/write; Resident read own; Worker read. Unique society + payment reference.
+- `Reconciliation(id,receiptId,dueId,allocatedMinor,status,actor,reason,createdAt)` — Admin read/write; Resident read own outcome; Worker read.
+- `Complaint(id,societyId,unitId,residentId,category,description,status,assignee,version)` — Admin read/assign/resolve; Resident read/create own; Gate no access; Worker read.
+- `VisitorEntry(id,societyId,unitId,visitorName,contactRef,purpose,status,enteredAt,exitedAt,gateOperator,version)` — Admin/Gate read/write within scope; Resident read own unit if approved; Worker read.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Admin read; service append. Redact contacts/payment/visitor fields.
+
+All entities carry stable IDs, society scope and created/updated timestamps. Money is integer minor units with currency. Dues/receipts/complaints/visitor edits have uniqueness/version/audit guards. Exact constraints/retention are implemented after SH-01 to SH-06 close.
 
 ## State flow and invariants
-`bill_draft → issued → paid_or_overdue;complaint_open → assigned → resolved`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+Dues: `bill_draft → issued → paid_or_overdue`; complaint: `complaint_open → assigned → resolved`; visitor: `entered → exited`
+
+- Rate approval/generation creates `bill_draft`; admin issue moves `bill_draft → issued`; due date passes without full allocation → `paid_or_overdue` with `overdue`.
+- Full approved receipt allocation moves `issued/overdue → paid_or_overdue` with `paid`; partial/over/under allocation follows SH-03 and never silently marks paid.
+- Receipt reversal/reconciliation creates a new ledger event and preserves the original receipt; duplicate payment references are rejected.
+- Complaint submission creates `complaint_open`; admin assignment: `complaint_open → assigned`; resolution: `assigned → resolved` with note; reopen requires reason and history.
+- Visitor entry creates `entered`; gate records exit as `exited`; edits are audited and retention follows SH-05. No face recognition or hardware event occurs.
+
+Reject invalid transitions and stale versions. A failed save/reconciliation leaves the prior state unchanged and visible for retry.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-society scope. Every unit, resident, due, receipt, complaint and visitor query checks society and unit/role scope; anonymous access is denied.
+- Use one maintained auth mechanism with secure sessions. Admins manage; residents access own unit/complaints; gate accesses only approved visitor functions; worker cannot approve rates, reconcile or resolve.
+- Validate rates/periods, payment references/amounts/allocations, complaint statuses and visitor fields; parameterize database access.
+- Record audit for rates, dues, receipts/reconciliation, complaints, visitor entries and denied attempts. Keep contacts/payment/visitor data out of logs/public pages.
+- Use synthetic society data until production approval. Agree retention/backup, directory protection and offboarding before live residents/visitors.
 
 ## Product-specific safety / design decisions
-- Visitor data retention and resident access controls required.
-- Do not expose resident directories publicly.
-- Payment verification is manual unless separately integrated.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- One society and at most 200 active units; no multi-society SaaS claim.
+- Dues use only approved fixed rate versions; receipts are manual UPI/manual records, not verified payments.
+- Duplicate payment references are rejected and reversals preserve ledger history.
+- Gate access is limited to visitor functions; resident directory and visitor data are protected/retained under policy.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `adr/`.

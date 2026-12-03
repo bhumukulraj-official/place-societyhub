@@ -1,33 +1,36 @@
 # Testing and acceptance — SocietyHub
 
-Proposed plan; **no tests have been executed and no acceptance passed**.
+Status: **cases defined; execution not yet recorded**. Use synthetic society, units, residents, rates, receipts, complaints and visitors. Every case needs fixture, environment, result, timestamp, reviewer and sanitized evidence.
 
-## Feature traceability
-| Test / requirement | Scenario | Expected evidence |
-|---|---|---|
-| AT-01 / F1 | Manage one society with up to 200 units | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-02 / F2 | Generate maintenance dues from fixed approved rates | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-03 / F3 | Record UPI/manual receipts and reconciliation | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
-| AT-04 / F4 | Track complaints and manual visitor entries | Approved fixture exercises the workflow; operator verifies persisted result or exported artifact, correct permission and a clear error for invalid input. |
+## Feature acceptance cases
 
-## Domain-specific review
-- Verify the exact sequence `bill_draft → issued → paid_or_overdue;complaint_open → assigned → resolved` on approved fixtures, including a rejected/failed branch; record actual transition guards in implementation tests.
-- Validate the entity relationships in ARCHITECTURE.md: deleting or editing one unit cannot corrupt related bill records; archived records follow the agreed retention policy.
-- Review each product-specific constraint below with a named business owner, not only a developer:
-- Visitor data retention and resident access controls required.
-- Do not expose resident directories publicly.
-- Payment verification is manual unless separately integrated.
+| ID | Feature | Pass case | Fail case |
+|---|---|---|---|
+| SH-F1-P / SH-F1-F | Society/units/residents | **Pass:** admin creates one society and up to 200 units with unique numbers and scoped resident roles. | **Fail:** duplicate unit, the 201st active unit or invalid role leaves the roster unchanged; resident/gate/anonymous cannot manage or read other units; cross-society access is denied. |
+| SH-F2-P / SH-F2-F | Fixed-rate dues | **Pass:** an approved rate card generates one correct due per unit/period with rate version and due date. | **Fail:** missing rate, duplicate period or stale approval leaves dues ungenerated; resident/gate/worker cannot approve rates or alter dues; cross-society access is denied. |
+| SH-F3-P / SH-F3-F | Receipts/reconciliation | **Pass:** admin records a valid UPI/manual receipt, allocates it to the correct due and reconciles with audit. | **Fail:** duplicate payment reference, invalid amount/due or stale reconciliation leaves the ledger unchanged; partial/over/under-payment follows SH-03 and never silently marks paid; resident/gate/worker cannot record/reconcile or read others. |
+| SH-F4-P / SH-F4-F | Complaints/visitors | **Pass:** a resident submits a complaint, admin assigns/resolves with history, and gate records visitor entry/exit with timestamps. | **Fail:** invalid assignee/status/visitor fields or stale version leaves prior state unchanged; resident cannot see others' complaints/visitor logs; gate cannot access dues/complaints/directory; anonymous is denied. |
 
-## Automated checks before release
-- Unit: validation boundaries, state guards, deterministic totals/rules and timezone-sensitive dates. Financial units must survive save/read/export without a 100x error.
-- Integration: DB constraints, provider sandbox request/response mapping, denied OAuth scope, timeout/rate limit and expired credentials. No mock-only “production ready” claim.
-- Retry/concurrency: resend one input/event twice, crash after persistence and retry, then prove no duplicate irreversible action. Test concurrent requests to a scarce slot/stock/ticket when applicable.
-- Access control: anonymous user denied on private routes; user A cannot read/update user B objects; operator access cannot disclose secrets. Worker-only configuration permissions tested instead of irrelevant signup tests.
-- Abuse: oversize/malformed upload, injected HTML/script, prompt injection for AI paths, invalid webhook signature and unsafe URLs where those surfaces exist.
-- End-to-end: approved fixture through F1–F4 to final visible artifact/history; UI loading/empty/error/retry states and keyboard/mobile checks where UI exists.
+## Role, ledger and workflow checks
 
-## Operational acceptance
-Deploy staging, run smoke test, restore backup into isolated storage/database and verify one representative record/artifact. Validate error notifications without posting private data. Record tested provider sandbox versus production clearly, with consent for any production test transaction.
+- Verify every transition in `PILOT_SPEC.md` §"State and action rules", including overdue, partial payment, reversal, complaint reopen and visitor exit.
+- Test admin versus resident versus gate on direct IDs, directory fields, receipts, complaints and visitor logs.
+- Hand-calculate dues/receipts for fixed rates and verify duplicate references, partial/over/under-payment and reversal history.
+- Test concurrent complaint assignment and visitor edits; stale versions cannot overwrite silently.
+
+## Security and operational checks
+
+- Resident sees only own unit/dues/receipts/complaints; gate sees only approved visitor functions; worker cannot approve/reconcile/resolve; anonymous is denied.
+- Payment references, resident contacts and visitor data are absent from logs/public pages; retention and directory protection are verified.
+- Staging smoke, backup restore and one representative unit/due/receipt/complaint/visitor verification are recorded before M3.
 
 ## Release gate / evidence register
-No unresolved critical/high security or data-loss defects; business owner approves F1–F4 and exclusions. Record test ID, fixture, environment, result, timestamp, sanitized screenshot/log and reviewer in the actual handover. All current results are **NOT RUN**. Numeric load/accuracy targets require agreed representative samples; no benchmark is invented here.
+
+No unresolved critical/high security, cross-unit access, ledger-integrity, privacy or data-loss defect is accepted. The society admin/accountant approves F1–F4, roles/rates/receipts/complaints/visitor rules and exclusions. All current results are **NOT RUN**.
+
+| Evidence item | Required record |
+|---|---|
+| Test execution | Test ID, fixture ID, environment, result, timestamp and reviewer |
+| Dues/receipt evidence | Rate/period/version, payment reference, allocation/reconciliation and expected vs actual |
+| Complaint/visitor evidence | Assignment/status/history, gate entry/exit and access result |
+| Handover | Accepted limitations, retention owner and client signatory |

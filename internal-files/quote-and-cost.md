@@ -28,8 +28,13 @@ Quote line items on the studio API use rupees.
 Gate hardware, visitor face recognition, accounting suite, multi-society SaaS. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| SH-01 society/unit/resident roles/provisioning/directory visibility | Client society admin | Open — blocker | M1; blocks access |
+| SH-02 fixed rate card/unit categories/billing periods/due dates/approval | Client society admin + accountant | Open — blocker | M1; blocks dues |
+| SH-03 receipt numbering/reference uniqueness/duplicate/partial/reconciliation | Client society admin + accountant | Open — blocker | M1; blocks receipts |
+| SH-04 complaint categories/assignment/statuses/reopen/resolution visibility | Client society admin | Open — blocker | M2; blocks complaints |
+| SH-05 visitor fields/entry/exit edit rights/retention/gate access | Client society admin | Open — blocker | M2; blocks visitors |
+| SH-06 directory protection/unit/receipt/visitor fixtures/acceptance signatory | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| SH-07 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |
